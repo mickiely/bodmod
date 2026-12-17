@@ -20,7 +20,7 @@ const MainContent = () => {
   const { currentView, profile, setCurrentView } = useGame();
 
   const [setup, setSetup] = useState(false);
-  const [quick, setQuick] = useState(false);
+  const [quick, setQuick] = useState(()=>location.protocol==='file:' && !!document.getElementById('private-health'));
   if (quick) return <main className="min-h-screen bg-slate-950 p-4 text-white"><button className="p-3" onClick={()=>setQuick(false)}>← BODMOD</button><Drinks demo={false}/></main>;
   if (!profile.onboardingCompleted && !demo) {
       if (setup) return <Onboarding/>;
