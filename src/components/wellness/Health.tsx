@@ -36,7 +36,7 @@ const title='text-xl font-black uppercase italic tracking-tight';
 const box='p-5 gap-4 border-slate-200 shadow-sm min-w-0';
 const tabs=['Today','Blood','Log','Journal','More'];
 export function Health({demo,start=0}:{demo:boolean,start?:number}){
- const {profile}=useGame();
+ const {profile,updateProfile}=useGame();
  const [initial]=useState(()=>{try{return demo?empty:read()}catch{return null}});
  const [data,setData]=useState(initial||empty);
  const [page,setPage]=useState(start),[metric,select]=useState(0),[msg,say]=useState(''),[offset,skip]=useState(0);
@@ -92,6 +92,18 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  {!demo&&page!==3&&<div className="flex gap-2 flex-wrap print:hidden"><input hidden type="file" accept=".json" aria-label="Health JSON" ref={picker} onChange={importFile}/><button className={page===1&&!data.logs.length?primary:btn} onClick={()=>picker.current?.click()}><Upload size={17}/>Import health JSON</button><button className={btn} onClick={backup}><Download size={17}/>Backup</button>{page===1&&<button className={btn} onClick={()=>window.print()}><Printer size={17}/>Print</button>}</div>}
  {(!initial||msg)&&<p role="status" className="p-3 bg-indigo-100 rounded-xl text-indigo-950">{initial?msg:'Health storage unreadable. Saving disabled to protect your data.'}</p>}
  {page===0&&<>
+ {!demo&&<details className="bg-white border border-slate-200 rounded-2xl p-4">
+ <summary className="cursor-pointer font-bold">{profile.displayName==='Player 1'?'My profile':profile.displayName} · {profile.bodyGoal.age?profile.bodyGoal.age+' years · ':''}Edit profile</summary>
+ <form className="grid gap-3 mt-4 sm:grid-cols-2" onSubmit={e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),name=String(f.get('nickname')).trim(),age=Number(f.get('age'));
+ if(!name)return say('Enter your preferred name.');
+ updateProfile({displayName:name,bodyGoal:{...profile.bodyGoal,age,heightCm:height,currentWeightKg:weight}});
+ say('Profile updated in this browser.');e.currentTarget.closest('details')?.removeAttribute('open')
+ }}>
+ <label>Preferred name<input name="nickname" className={field} required maxLength={60} defaultValue={profile.displayName==='Player 1'?'':profile.displayName}/></label>
+ <label>Age in years<input type="number" name="age" className={field} required min={1} max={125} defaultValue={profile.bodyGoal.age||''}/></label>
+ <p className="sm:col-span-2">Use current Health measurements for your profile · {height||'—'} cm · {weight||'—'} kg. Goals stay unchanged.</p>
+ <button className={primary}>Save profile</button></form></details>}
  <div className="grid gap-4 lg:grid-cols-3">
  <section className="lg:col-span-2 rounded-3xl bg-slate-950 text-white p-6 space-y-4">
  <div className="flex justify-between text-indigo-300 font-black tracking-widest text-xs"><span>LIVER LITTLE</span><span>{points} / 38 PTS</span></div>
@@ -109,7 +121,18 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  <span className="flex justify-between gap-2 font-bold flex-wrap"><span>{name} ↗</span><span>{r?r[1]+' '+unit:'＋ Add reading'}</span></span>
  {r&&<span className="text-sm text-slate-600">{label(r[0])} · {ratio===null?'Add upper limit':Math.round(ratio*100)+'% of '+data.limits![i]+(ratio>1?' · Above limit':'')}</span>}
  {ratio!==null&&<span className="relative block rounded-full h-2 bg-slate-100 mt-2"><span className={'block h-full rounded-full '+(ratio>1?'bg-orange-500':'bg-indigo-600')} style={{width:ratio/scale*100+'%'}}/><span className="absolute h-4 w-0.5 bg-slate-900 -top-1" style={{left:100/scale+'%'}}/></span>}</button>})}</Card>
- {data.summary&&<Card className={box}><h2 className={title}>In range · {data.month}</h2>{groups.map((name,i)=><div className="flex justify-between" key={name}>{name}<b>{data.summary![i]}/{totals[i]}</b></div>)}<p>Imported snapshot. Individual readings do not update these counts.</p></Card>}</>}
+ {data.summary&&<Card className={box}><h2 className={title}>In range · {data.month}</h2>{groups.map((name,i)=><div className="flex justify-between" key={name}>{name}<b>{data.summary![i]}/{totals[i]}</b></div>)}<p>Report snapshot. Individual readings do not update these counts.</p></Card>}
+ <details className="bg-white border border-slate-200 p-5 rounded-xl print:hidden">
+ <summary className="cursor-pointer font-bold">Edit seven-system summary</summary>
+ <p className="my-3">Enter the number of tests in range in each group for one report. These counts are not health scores.</p>
+ <form className="grid gap-4 sm:grid-cols-2" onSubmit={e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),month=String(f.get('month')),summary=groups.map((_,i)=>Number(f.get('group'+i)));
+ if(data.summary&&!confirm('Replace your existing summary? Individual readings are kept.'))return;
+ if(save({...data,month,summary})){e.currentTarget.closest('details')?.removeAttribute('open');go(1);say('Summary saved for '+month)}
+ }}>
+ <label>Report month<input className={field} type="month" name="month" placeholder="YYYY-MM" required max={today().slice(0,7)} defaultValue={data.month}/></label>
+ {groups.map((g,i)=><label key={g}>{g} (of {totals[i]})<input type="number" className={field} name={'group'+i} required min={0} max={totals[i]} defaultValue={data.summary?.[i]}/></label>)}
+ <button className={primary}>Save summary</button></form></details></>}
  {page===2&&<div className="grid gap-5 lg:grid-cols-2"><Card className={box}><h2 className={title}>Log a reading</h2>
  <select aria-label="Marker" className={field} value={metric} onChange={e=>go(2,+e.target.value)}>{metrics.map(([n],i)=><option key={n} value={i}>{n}</option>)}</select>
  <form className="grid gap-4" key={metric} onSubmit={add}>
