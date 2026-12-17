@@ -13,18 +13,26 @@ import { ShoppingList } from './components/shopping/ShoppingList';
 import { MoveTracker } from './components/move/MoveTracker';
 import { Connections } from './components/connections/Connections';
 
-import { Drinks } from './components/wellness/Drinks';
+import { Health } from './components/wellness/Health';
 
 const MainContent = () => {
   const [demo, setDemo] = useState(() => sessionStorage.getItem('bodmod-demo') === 'yes');
   const { currentView, profile, setCurrentView } = useGame();
 
   const [setup, setSetup] = useState(false);
-  const [quick, setQuick] = useState(()=>location.protocol==='file:' && !!document.getElementById('private-health'));
-  if (quick) return <main className="min-h-screen bg-slate-950 p-4 text-white"><button className="p-3" onClick={()=>setQuick(false)}>← BODMOD</button><Drinks demo={false}/></main>;
+  React.useEffect(()=>{
+    const follow=()=>{if(location.hash==='#health')setCurrentView('health')};
+    window.addEventListener('hashchange',follow);
+    return ()=>window.removeEventListener('hashchange',follow);
+  },[setCurrentView]);
+  React.useEffect(()=>{
+    if(currentView==='health'&&location.hash!=='#health') history.replaceState(null,'','#health');
+    if(currentView!=='health'&&location.hash==='#health') history.replaceState(null,'',location.pathname+location.search);
+  },[currentView]);
+  if(currentView==='health')return <AppShell><Health demo={demo}/></AppShell>;
   if (!profile.onboardingCompleted && !demo) {
       if (setup) return <Onboarding/>;
-      return <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-5"><div className="max-w-md w-full space-y-5"><div className="text-indigo-400 font-black tracking-widest">BODMOD</div><h1 className="text-4xl font-black uppercase italic">See it before you set it up.</h1><p className="text-slate-300">Take a free look around. No account, password or personal details.</p><button className="w-full rounded-xl bg-indigo-500 p-4 font-black uppercase" onClick={()=>{sessionStorage.setItem('bodmod-demo','yes');setDemo(true);}}>Try the demo →</button><button className="w-full rounded-xl border border-slate-600 p-4 font-black uppercase" onClick={()=>{sessionStorage.removeItem('bodmod-demo');setDemo(false);setSetup(true);}}>Set up my BODMOD</button><button className="w-full text-indigo-200 underline p-3" onClick={()=>setQuick(true)}>Health, drinks & journal →</button><p className="text-xs text-slate-400">Demo is a preview. No sample data is written to your profile.</p></div></div>;
+      return <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-5"><div className="max-w-md w-full space-y-5"><div className="text-indigo-400 font-black tracking-widest">BODMOD</div><h1 className="text-4xl font-black uppercase italic">See it before you set it up.</h1><p className="text-slate-300">Take a free look around. No account, password or personal details.</p><button className="w-full rounded-xl bg-indigo-500 p-4 font-black uppercase" onClick={()=>{sessionStorage.setItem('bodmod-demo','yes');setDemo(true);}}>Try the demo →</button><button className="w-full rounded-xl border border-slate-600 p-4 font-black uppercase" onClick={()=>{sessionStorage.removeItem('bodmod-demo');setDemo(false);setSetup(true);}}>Set up my BODMOD</button><button className="w-full rounded-xl font-black uppercase bg-indigo-950 p-4 text-indigo-100" onClick={()=>setCurrentView('health')}>Health, drinks & journal →</button><p className="text-xs text-slate-400">Demo is a preview. No sample data is written to your profile.</p></div></div>;
   }
 
   switch (currentView) {
@@ -32,7 +40,7 @@ const MainContent = () => {
       return (
         <AppShell>
             {demo && <div className="mb-4 rounded-xl bg-indigo-100 border border-indigo-200 p-4 text-indigo-900 font-bold">DEMO MODE · Explore BODMOD. <button className="underline ml-2" onClick={()=>{sessionStorage.removeItem('bodmod-demo');setDemo(false);}}>Set up mine →</button></div>}
-            <button className="mb-4 rounded-xl bg-indigo-600 px-5 py-3 font-bold text-white" onClick={()=>setCurrentView('drinks')}>Health, drinks &amp; journal →</button>
+            <button className="mb-4 rounded-xl bg-indigo-600 px-5 py-3 font-bold text-white" onClick={()=>setCurrentView('health')}>Health, drinks &amp; journal →</button>
             <Dashboard />
         </AppShell>
       );
@@ -51,7 +59,7 @@ const MainContent = () => {
             <FoodHistory />
         </AppShell>
       );
-    case 'drinks': return <AppShell><Drinks demo={demo}/></AppShell>;
+
     case 'wellness':
        return (
         <AppShell>

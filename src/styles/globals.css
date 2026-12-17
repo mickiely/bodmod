@@ -188,3 +188,9 @@
 html {
   font-size: var(--font-size);
 }
+.health-large :is(button, input, label, p, summary, select, small, textarea) { font-size: 1.15rem; line-height: 1.55 }
+@media print {
+  body:has(nav[aria-label="Health"]) :is(aside, header, nav, .fixed, .print\:hidden) {display:none!important}
+  body:has(nav[aria-label="Health"]) :is(main,.h-screen,.overflow-hidden,.overflow-y-auto) {height:auto!important;overflow:visible!important;display:block!important}
+  body:has(nav[aria-label="Health"]) * {print-color-adjust:exact}
+}

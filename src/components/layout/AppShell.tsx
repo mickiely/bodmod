@@ -10,17 +10,18 @@ interface AppShellProps {
 }
 
 export const AppShell = ({ children }: AppShellProps) => {
+  const [menu,setMenu]=React.useState(false);
   const { currentView, setCurrentView, profile } = useGame();
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'health', label: 'Health', icon: HeartPulse },
     { id: 'scan', label: 'Scan Loot', icon: ScanBarcode },
     { id: 'log', label: 'Food Log', icon: History },
     { id: 'shopping', label: 'Shopping', icon: ShoppingCart },
     { id: 'move', label: 'Move', icon: Footprints },
     { id: 'connections', label: 'Devices', icon: Watch },
-    { id: 'drinks', label: 'Drinks & journal', icon: BookOpen },
-    { id: 'wellness', label: 'Wellness', icon: HeartPulse },
+    { id: 'wellness', label: 'Wellness', icon: BookOpen },
     { id: 'profile', label: 'SOS Kit', icon: UserCircle },
   ];
 
@@ -35,7 +36,7 @@ export const AppShell = ({ children }: AppShellProps) => {
         </span>
       </div>
 
-      <nav className="flex-1 px-4 space-y-2">
+      <nav className="flex-1 overflow-y-auto px-4 space-y-2">
         {navItems.map((item) => {
            const isActive = currentView === item.id;
            const Icon = item.icon;
@@ -87,7 +88,7 @@ export const AppShell = ({ children }: AppShellProps) => {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
+      <main className="min-w-0 flex-1 flex flex-col h-screen overflow-hidden relative">
         
         {/* Mobile Header */}
         <header className="md:hidden h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sticky top-0 z-20">
@@ -100,27 +101,27 @@ export const AppShell = ({ children }: AppShellProps) => {
                 <div className="w-6 h-6 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center">{profile.displayName?.slice(0,2).toUpperCase() || "P1"}</div>
                 <div className="hidden sm:block leading-tight"><div className="text-[11px] font-black">{profile.displayName}</div><div className="text-[9px] font-bold text-emerald-600 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Profile active</div></div>
             </div>
-            <Sheet>
+            <Sheet open={menu} onOpenChange={setMenu}>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon">
                         <Menu className="w-6 h-6 text-slate-700" />
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="p-0 w-72">
-                    <NavContent mobile onItemClick={() => {}} />
+                    <NavContent mobile onItemClick={()=>setMenu(false)} />
                 </SheetContent>
             </Sheet>
         </header>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8">
+        <div key={currentView} className="flex-1 overflow-y-auto p-4 md:p-8 pb-24 md:pb-8">
             <div className="max-w-5xl mx-auto w-full">
                 {children}
             </div>
         </div>
 
         {/* Mobile Bottom Nav */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-4 py-2 flex justify-between items-center z-30 pb-safe">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-1 py-2 flex justify-between items-center z-30 pb-safe">
              {navItems.slice(0, 4).map((item) => {
                  const isActive = currentView === item.id;
                  const Icon = item.icon;
@@ -129,7 +130,7 @@ export const AppShell = ({ children }: AppShellProps) => {
                         key={item.id}
                         onClick={() => setCurrentView(item.id)}
                         className={cn(
-                            "flex flex-col items-center gap-1 p-2 rounded-lg transition-all",
+                            "flex flex-col items-center gap-1 px-1 py-2 rounded-lg transition-all",
                             isActive ? "text-indigo-600 bg-indigo-50" : "text-slate-400"
                         )}
                      >
@@ -141,7 +142,7 @@ export const AppShell = ({ children }: AppShellProps) => {
              <button
                 onClick={() => setCurrentView('profile')}
                 className={cn(
-                    "flex flex-col items-center gap-1 p-2 rounded-lg transition-all",
+                    "flex flex-col items-center gap-1 px-1 py-2 rounded-lg transition-all",
                     currentView === 'profile' ? "text-indigo-600 bg-indigo-50" : "text-slate-400"
                 )}
              >

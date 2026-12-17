@@ -179,7 +179,7 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [shoppingItems, setShoppingItems] = useState<ShoppingItem[]>(() => {
     try { return JSON.parse(localStorage.getItem('bodmod-shopping') || '[]'); } catch { return []; }
   });
-  const [currentView, setCurrentView] = useState('dashboard');
+  const [currentView, setCurrentView] = useState(location.hash==='#health'?'health':'dashboard');
 
   useEffect(() => {
     localStorage.setItem('bodmod-profile', JSON.stringify(profile));
