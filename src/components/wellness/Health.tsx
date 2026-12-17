@@ -37,13 +37,13 @@ const box='p-5 gap-4 border-slate-200 shadow-sm min-w-0';
 const tabs=['Today','Blood','Log','Journal','More'];
 export function Health({demo,start=0}:{demo:boolean,start?:number}){
  const {profile,updateProfile}=useGame();
- const [initial]=useState(()=>{try{return demo?empty:read()}catch{return null}});
+ const [initial]=useState(()=>{try{return read()}catch{return null}});
  const [data,setData]=useState(initial||empty);
  const [page,setPage]=useState(start),[metric,select]=useState(0),[msg,say]=useState(''),[offset,skip]=useState(0);
  const [large,size]=useState(()=>{try{return !demo&&localStorage.getItem(key+'.large')==='true'}catch{return false}});
  const picker=useRef<HTMLInputElement>(null);
  const anchor=useRef<HTMLDivElement>(null);
- const height=data.height||(!demo&&profile.bodyGoal?.heightCm)||0;
+ const height=data.height||profile.bodyGoal?.heightCm||0;
  const bmi=(w:number)=>height&&w?(w/(height/100)**2).toFixed(1):'—';
  const [age,setAge]=useState(65);
  function go(n:number,i=metric){say('');setPage(n);select(i);anchor.current?.scrollIntoView({block:'start'})}
@@ -63,13 +63,13 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  }
  function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='BODMOD-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
  const maps=metrics.map(()=>new Map<string,number>());
- if(!demo)try{for(const r of JSON.parse(localStorage.getItem('bodmod.drinks.v1')||'[]').sort((a:any,b:any)=>a.date.localeCompare(b.date))){
+ try{for(const r of JSON.parse(localStorage.getItem('bodmod.drinks.v1')||'[]').sort((a:any,b:any)=>a.date.localeCompare(b.date))){
   if(dateOK(r.localDay)){if(Number.isFinite(r.weight)&&r.weight>0)maps[13].set(r.localDay,r.weight);if(Number.isFinite(r.sleep))maps[15].set(r.localDay,r.sleep)}
  }}catch{}
  for(const [i,d,v] of data.logs)maps[i].set(d,v);
  const series=maps.map(m=>[...m].sort(([a],[b])=>a.localeCompare(b)));
  const latest=series.map(a=>a.at(-1));
- const weight=latest[13]?.[1]||(!demo&&profile.bodyGoal?.currentWeightKg)||0;
+ const weight=latest[13]?.[1]||profile.bodyGoal?.currentWeightKg||0;
  const open=tasks.map((_,i)=>i).filter(i=>!data.done.includes(i));
  const idx=open[offset%open.length],points=tasks.reduce((n,[v],i)=>n+(data.done.includes(i)?v:0),0);
  const ratios=latest.slice(0,13).map((r,i)=>r&&data.limits?.[i]?r[1]/data.limits[i]!:null);
@@ -88,10 +88,11 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  <h1 className="flex items-center gap-3 text-3xl font-black tracking-tight uppercase italic"><span className="bg-indigo-600 text-white rounded-xl p-2.5"><HeartPulse/></span>Health</h1>
  <button className={btn} aria-pressed={large} onClick={()=>{size(!large);if(!demo)try{localStorage.setItem(key+'.large',String(!large))}catch{}}}>Aa · {large?'Standard':'Larger'}</button></div>
  <nav aria-label="Health" className="flex flex-wrap rounded-2xl p-1 bg-slate-200 gap-1 print:hidden">{tabs.map((t,i)=><button key={t} className={'grow rounded-xl px-3 py-3 font-bold '+(page===i?'bg-slate-950 text-white':'text-slate-700 hover:bg-white')} aria-pressed={page===i} onClick={()=>go(i)}>{t}</button>)}</nav>
- <p className="text-sm text-slate-600">{demo?'Demo · Changes are temporary. Use fictional data only.':'Private device only · Entries are unencrypted in this browser. Clearing site data removes them.'}</p>
+ <p className="text-sm text-slate-600">{demo?'Demo · Showing this browser’s saved details. Changes here are temporary.':'Private device only · Entries are unencrypted in this browser. Clearing site data removes them.'}</p>
  {!demo&&page!==3&&<div className="flex gap-2 flex-wrap print:hidden"><input hidden type="file" accept=".json" aria-label="Health JSON" ref={picker} onChange={importFile}/><button className={page===1&&!data.logs.length?primary:btn} onClick={()=>picker.current?.click()}><Upload size={17}/>Import health JSON</button><button className={btn} onClick={backup}><Download size={17}/>Backup</button>{page===1&&<button className={btn} onClick={()=>window.print()}><Printer size={17}/>Print</button>}</div>}
  {(!initial||msg)&&<p role="status" className="p-3 bg-indigo-100 rounded-xl text-indigo-950">{initial?msg:'Health storage unreadable. Saving disabled to protect your data.'}</p>}
  {page===0&&<>
+ {demo&&<Card className={box}><h2 className={title}>{profile.displayName==='Player 1'?'Your local profile':profile.displayName}</h2><p>{profile.bodyGoal.age?profile.bodyGoal.age+' years · ':''}{height||'—'} cm · {weight||'—'} kg · BMI {bmi(weight)}</p><p className="text-sm text-slate-600">Showing data already saved on this device. Other visitors use their own browser data.</p></Card>}
  {!demo&&<details className="bg-white border border-slate-200 rounded-2xl p-4">
  <summary className="cursor-pointer font-bold">{profile.displayName==='Player 1'?'My profile':profile.displayName} · {profile.bodyGoal.age?profile.bodyGoal.age+' years · ':''}Edit profile</summary>
  <form className="grid gap-3 mt-4 sm:grid-cols-2" onSubmit={e=>{

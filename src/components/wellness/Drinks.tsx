@@ -12,7 +12,7 @@ function read(){
  return rows as Entry[];
 }
 export function Drinks({demo}:{demo:boolean}){
- const [initial]=useState(()=>{try{return demo?[]:read()}catch{return null}});
+ const [initial]=useState(()=>{try{return read()}catch{return null}});
  const [rows,setRows]=useState<Entry[]>(initial||[]);
  const [day,setDay]=useState(dayOf(new Date()));
  const [kind,setKind]=useState('Drink');
@@ -60,7 +60,7 @@ export function Drinks({demo}:{demo:boolean}){
  <h1 className="text-2xl uppercase italic font-black">Drinks & journal</h1>
  <nav className="flex flex-wrap gap-2">{['Log','History','Patterns'].map(x=><button key={x} className={btn+(page===x?' bg-indigo-600 text-white':'')} aria-pressed={page===x} onClick={()=>setPage(x)}>{x}</button>)}</nav>
  <div className="space-y-4">
- <p className="text-sm text-slate-600">{demo?'Demo only. Use fictional details. Entries disappear on leaving.':'This browser only. Entries are unencrypted and visible to others using this browser. Clearing site data removes them.'}</p>
+ <p className="text-sm text-slate-600">{demo?'Demo · Showing this browser’s saved check-ins. Changes are temporary.':'This browser only. Entries are unencrypted and visible to others using this browser. Clearing site data removes them.'}</p>
  <div className="grid grid-cols-2 gap-3">
  <div className="rounded-2xl bg-indigo-600 text-white p-4"><div>{day===today?'Today':day}</div><strong className="text-3xl">{daily.length?sum(daily):'—'}</strong><div>standard drinks</div></div>
  <div className="rounded-2xl bg-slate-950 text-white p-4">Last 7 days<div className="text-3xl font-bold">{logged.length?sum(logged):'—'}</div>{new Set(logged.map(r=>r.localDay)).size} of 7 days logged</div></div>
