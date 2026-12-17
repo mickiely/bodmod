@@ -60,8 +60,8 @@ export function Drinks({demo}:{demo:boolean}){
  return <div className="mx-auto max-w-2xl space-y-5 rounded-3xl bg-slate-950 p-4 text-white sm:p-7">
  <div className="text-xs font-bold tracking-widest text-indigo-300">BODMOD / OI ME</div>
  <h1 className="text-3xl font-black">My check-in</h1>
- <nav className="flex flex-wrap gap-2">{['Log','History','Patterns',...(health?['Health']:[])].map(x=><button key={x} className={btn+(page===x?' bg-indigo-600':'')} aria-pressed={page===x} onClick={()=>setPage(x)}>{x}</button>)}</nav>
- {health&&<div hidden={page!=='Health'}><iframe key={revision} title="Private health dashboard" className="w-full rounded-xl bg-white" style={{height:'75vh'}} srcDoc={health}/></div>}
+ <nav className="flex flex-wrap gap-2">{['Log','History','Patterns',...(!demo?['Health']:[])].map(x=><button key={x} className={btn+(page===x?' bg-indigo-600':'')} aria-pressed={page===x} onClick={()=>setPage(x)}>{x}</button>)}</nav>
+ {!demo&&<div hidden={page!=='Health'}><iframe key={revision} title="Private health dashboard" className="w-full rounded-xl bg-white" style={{height:'75vh'}} src={health?undefined:'/health.html'} srcDoc={health||undefined}/></div>}
  <div hidden={page==='Health'} className="space-y-4">
  <p className="text-sm text-slate-300">{demo?'Demo only. Use fictional details. Entries disappear on leaving.':'This browser only. Entries are unencrypted and visible to others using this browser. Clearing site data removes them.'}</p>
  <div className="grid grid-cols-2 gap-3">
