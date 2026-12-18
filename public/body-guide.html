@@ -20,7 +20,7 @@ function render(){
  $('related-label').textContent='Highlighted areas relate to this test; they do not show damage.';
  const own=params.get('app')==='raymond'?'raymond':'bodmod';
  $('other').textContent=own==='raymond'?'Open this guide in BODMOD ↗':'Open this guide in Raymond ↗';
- $('other').href=(own==='raymond'?'https://bodmod.com.au/body-guide.html?app=bodmod&marker=':'https://raymond.smartartse.com.au/body-guide.html?app=raymond&marker=')+selected.id;
+ $('other').href=(own==='raymond'?'https://bodmod.com.au/body-guide.html?app=bodmod&marker=':'https://raymond.esoes.com.au/body-guide.html?app=raymond&marker=')+selected.id;
  $('home').href=own==='raymond'?'./':'./#health';
  $('home').textContent=own==='raymond'?'Back to Raymond':'My BODMOD health records';
  history.replaceState(null,'',location.pathname+'?app='+own+'&marker='+selected.id);

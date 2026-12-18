@@ -24,7 +24,7 @@ for(const search of ['?app=bodmod','?app=raymond&marker=creatinine']){
  listeners.message({origin:location.origin,source:{},data:{type:'bodmod-health-readings',records:[]}});assert.equal(readings,before);
  listeners.message({origin:location.origin,source:parent,data:{type:'bodmod-health-readings',records:[]}});assert.equal(readings.length,0);
  assert.equal(validRecords([{index:99,date:'2026-12-18',value:1,upper:2}]).length,0);choose('unknown');assert.equal(nodes.marker.value,'ggt');
- `,{assert,URLSearchParams,URL,Blob,Date,Set,Map,Math,JSON,Number,console,setTimeout,clearTimeout,nodes,location:{search,pathname:'/body-guide.html',origin:'https://example.test'},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},parent:{},addEventListener:(k,fn)=>{listeners[k]=fn},customElements:{whenDefined:()=>Promise.resolve()},document:{getElementById:id=>nodes[id],createElement:element,querySelectorAll:()=>[]}});
+ `,{assert,URLSearchParams,URL,Blob,Date,Set,Map,Math,JSON,Number,console,setTimeout,clearTimeout,nodes,listeners,location:{search,pathname:'/body-guide.html',origin:'https://example.test'},history:{replaceState(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},parent:{},addEventListener:(k,fn)=>{listeners[k]=fn},customElements:{whenDefined:()=>Promise.resolve()},document:{getElementById:id=>nodes[id],createElement:element,querySelectorAll:()=>[]}});
 }
 const files=fs.readdirSync(path.join(root,'models')).filter(f=>f.endsWith('.glb'));
 assert.equal(files.length,13);
