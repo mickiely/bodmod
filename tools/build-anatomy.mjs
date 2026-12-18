@@ -1,6 +1,7 @@
 // Reproducible original procedural teaching model. Approximate anatomy; not a scan.
 import * as T from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -11,6 +12,9 @@ await fs.mkdir(path.join(output,'vendor'),{recursive:true});
 const modelViewerRoot=path.resolve(path.dirname(require.resolve('@google/model-viewer')),'..');
 await fs.copyFile(path.join(modelViewerRoot,'dist/model-viewer.min.js'),path.join(output,'vendor/model-viewer.min.js'));
 await fs.copyFile(path.join(modelViewerRoot,'LICENSE'),path.join(output,'vendor/model-viewer.LICENSE'));
+// QR code for desktop → phone AR handoff (MIT, header retained in file).
+const qrRoot=path.dirname(require.resolve('qrcode-generator/package.json'));
+await fs.copyFile(path.join(qrRoot,'qrcode.js'),path.join(output,'vendor/qrcode.js'));
 const threeRoot=path.resolve(path.dirname(require.resolve('three')),'..');
 await fs.copyFile(path.join(threeRoot,'LICENSE'),path.join(output,'vendor/three.LICENSE'));
 globalThis.FileReader=class {
@@ -57,7 +61,10 @@ for(const [marker,active] of Object.entries(groups)){
  scene.updateMatrixWorld(true);
  const glb=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true});
  await fs.writeFile(path.join(output,'models',marker+'.glb'),Buffer.from(glb));
+ // iPhone/iPad AR Quick Look needs USDZ; prebuilt so iOS never depends on runtime conversion.
+ const usdz=await new USDZExporter().parseAsync(scene,{quickLookCompatible:true});
+ await fs.writeFile(path.join(output,'models',marker+'.usdz'),Buffer.from(usdz));
  for(const mesh of scene.children)if(mesh.geometry!==sphere)mesh.geometry?.dispose();
  for(const material of mats.values())material.dispose();
 }
-console.log('Generated13 marker-highlighted GLBs and self-hosted 3D viewer assets.');
+console.log('Generated13 marker-highlighted GLB + USDZ pairs and self-hosted 3D viewer assets.');
