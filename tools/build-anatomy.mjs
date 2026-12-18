@@ -1,6 +1,7 @@
 // Reproducible original procedural teaching model. Approximate anatomy; not a scan.
 import * as T from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createRequire} from 'node:module';
@@ -60,7 +61,10 @@ for(const [marker,active] of Object.entries(groups)){
  scene.updateMatrixWorld(true);
  const glb=await new GLTFExporter().parseAsync(scene,{binary:true,onlyVisible:true});
  await fs.writeFile(path.join(output,'models',marker+'.glb'),Buffer.from(glb));
+ // iPhone/iPad AR Quick Look needs USDZ; prebuilt so iOS never depends on runtime conversion.
+ const usdz=await new USDZExporter().parseAsync(scene,{quickLookCompatible:true});
+ await fs.writeFile(path.join(output,'models',marker+'.usdz'),Buffer.from(usdz));
  for(const mesh of scene.children)if(mesh.geometry!==sphere)mesh.geometry?.dispose();
  for(const material of mats.values())material.dispose();
 }
-console.log('Generated13 marker-highlighted GLBs and self-hosted 3D viewer assets.');
+console.log('Generated13 marker-highlighted GLB + USDZ pairs and self-hosted 3D viewer assets.');

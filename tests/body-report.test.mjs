@@ -32,4 +32,6 @@ for(const file of files){
  const b=fs.readFileSync(path.join(root,'models',file));assert.equal(b.readUInt32LE(0),0x46546c67);assert.equal(b.readUInt32LE(4),2);assert.equal(b.readUInt32LE(8),b.length);
  const json=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)).toString());assert.ok(json.meshes.length>10);assert.ok(json.materials.some(m=>m.name==='liver'));assert.ok(json.buffers.every(b=>!b.uri));
 }
-console.log('PASS:13 GLBs; report/model/care mappings; private handoff; message source/origin guards; invalid input.');
+const usdz=fs.readdirSync(path.join(root,'models')).filter(f=>f.endsWith('.usdz'));assert.equal(usdz.length,13);
+for(const f of usdz){const b=fs.readFileSync(path.join(root,'models',f));assert.equal(b.readUInt32LE(0),0x04034b50);assert.ok(b.length>2000);}
+console.log('PASS:13 GLBs + 13 USDZ; report/model/care mappings; private handoff; message source/origin guards; invalid input.');
