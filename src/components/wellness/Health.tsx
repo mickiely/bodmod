@@ -1,4 +1,4 @@
-import React,{useState,useRef} from 'react';
+import React,{useState,useRef,useEffect} from 'react';
 import {Activity,ArrowRight,Upload,Plus,Check,Download,Printer,HeartPulse,Scale,BookOpen} from 'lucide-react';
 import {Card} from '../ui/card';
 import {useGame} from '../context/GameContext';
@@ -43,6 +43,7 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  const [large,size]=useState(()=>{try{return !demo&&localStorage.getItem(key+'.large')==='true'}catch{return false}});
  const picker=useRef<HTMLInputElement>(null);
  const anchor=useRef<HTMLDivElement>(null);
+ const bodyFrame=useRef<HTMLIFrameElement>(null);
  const height=data.height||profile.bodyGoal?.heightCm||0;
  const bmi=(w:number)=>height&&w?(w/(height/100)**2).toFixed(1):'—';
  const [age,setAge]=useState(65);
@@ -69,6 +70,12 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  for(const [i,d,v] of data.logs)maps[i].set(d,v);
  const series=maps.map(m=>[...m].sort(([a],[b])=>a.localeCompare(b)));
  const latest=series.map(a=>a.at(-1));
+
+ function sendBodyReadings(){
+  const records=latest.slice(0,13).flatMap((r,index)=>r?[{index,date:r[0],value:r[1],upper:data.limits?.[index]??null}]:[]);
+  bodyFrame.current?.contentWindow?.postMessage({type:'bodmod-health-readings',records,demo},window.location.origin);
+ }
+ useEffect(()=>{if(page===1)sendBodyReadings()},[page,data,demo]);
  const weight=latest[13]?.[1]||profile.bodyGoal?.currentWeightKg||0;
  const open=tasks.map((_,i)=>i).filter(i=>!data.done.includes(i));
  const idx=open[offset%open.length],points=tasks.reduce((n,[v],i)=>n+(data.done.includes(i)?v:0),0);
@@ -117,9 +124,9 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  <button className={btn} onClick={()=>go(2,13)}>Log weight</button></Card></div>
  <div className="grid gap-4 sm:grid-cols-2">{['Blood results','Drinks & journal'].map((t,i)=><button key={t} onClick={()=>go(i?3:1)} className="bg-white border border-slate-200 rounded-2xl text-left p-5 hover:border-indigo-500">{i?<BookOpen className="text-indigo-600"/>:<Activity className="text-indigo-600"/>}<span className="flex justify-between mt-4 items-center font-black uppercase italic text-lg">{t}<ArrowRight size={20}/></span><span className="text-slate-600">{i?'Log drinks, sleep or a reflection':ratios.filter(x=>x!==null).length+' markers with a comparison'}</span></button>)}</div>
  <p>If you drink heavily or have withdrawal symptoms, get medical advice before stopping suddenly. NSW ADIS 1800 250 015. Call 000 for seizures, hallucinations or severe confusion.</p></>}
- {page===1&&<><Card className={box}><h2 className={title}>Blood results</h2><p>Each line marks 100% of your saved upper limit. These percentages compare values with limits. They cannot measure organ function. Lower is not always better.</p>
+ {page===1&&<><Card className={box}><h2 className={title}>Your report in 3D</h2><p>Explore flagged results, related body systems, everyday care and questions for your doctor with Raymond.</p><iframe ref={bodyFrame} onLoad={sendBodyReadings} allow="xr-spatial-tracking; fullscreen" allowFullScreen title="Raymond 3D health report and care guide" src="/body-guide.html?app=bodmod" className="w-full rounded-xl border border-slate-200" style={{height:1150}} sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"/><a className="underline font-bold" href="/body-guide.html?app=bodmod" target="_blank" rel="noopener noreferrer">Open the guide full screen ↗</a></Card><Card className={box}><h2 className={title}>Blood results</h2><p>Each line marks 100% of your saved upper limit. These percentages compare values with limits. They cannot measure organ function. Lower is not always better.</p>
  {metrics.slice(0,13).map(([name,unit],i)=>{const r=latest[i],ratio=ratios[i];return <button key={name} className="text-left border-t border-slate-200 pt-4 break-inside-avoid" onClick={()=>go(2,i)}>
- <span className="flex justify-between gap-2 font-bold flex-wrap"><span>{name} ↗</span><span>{r?r[1]+' '+unit:'＋ Add reading'}</span></span>
+ <span className="flex justify-between gap-2 font-bold flex-wrap"><span>{name} ↗<span className="block text-sm font-normal text-slate-600">{["Gamma-glutamyl transferase · Liver and bile ducts","Iron-storage protein · Iron stores throughout the body","Alanine aminotransferase · Mainly liver cells","Aspartate aminotransferase · Liver and muscles","Transferrin saturation · Iron transport in the bloodstream","Low-density lipoprotein cholesterol · Blood vessels and cardiovascular risk","Total blood cholesterol · Blood vessels and cardiovascular risk","Blood sugar after fasting · Blood sugar regulation","Glycated haemoglobin · Red blood cells and blood sugar","Prostate-specific antigen · Prostate gland","Muscle waste product · Kidney filtering and muscle metabolism","Pigment from red blood cell breakdown · Liver, bile flow and red blood cells","A type of fat in the blood · Blood fats and cardiovascular risk"][i]}</span></span><span>{r?r[1]+' '+unit:'＋ Add reading'}</span></span>
  {r&&<span className="text-sm text-slate-600">{label(r[0])} · {ratio===null?'Add upper limit':Math.round(ratio*100)+'% of '+data.limits![i]+(ratio>1?' · Above limit':'')}</span>}
  {ratio!==null&&<span className="relative block rounded-full h-2 bg-slate-100 mt-2"><span className={'block h-full rounded-full '+(ratio>1?'bg-orange-500':'bg-indigo-600')} style={{width:ratio/scale*100+'%'}}/><span className="absolute h-4 w-0.5 bg-slate-900 -top-1" style={{left:100/scale+'%'}}/></span>}</button>})}</Card>
  {data.summary&&<Card className={box}><h2 className={title}>In range · {data.month}</h2>{groups.map((name,i)=><div className="flex justify-between" key={name}>{name}<b>{data.summary![i]}/{totals[i]}</b></div>)}<p>Report snapshot. Individual readings do not update these counts.</p></Card>}
@@ -134,7 +141,7 @@ export function Health({demo,start=0}:{demo:boolean,start?:number}){
  <label>Report month<input className={field} type="month" name="month" placeholder="YYYY-MM" required max={today().slice(0,7)} defaultValue={data.month}/></label>
  {groups.map((g,i)=><label key={g}>{g} (of {totals[i]})<input type="number" className={field} name={'group'+i} required min={0} max={totals[i]} defaultValue={data.summary?.[i]}/></label>)}
  <button className={primary}>Save summary</button></form></details></>}
- {page===2&&<div className="grid gap-5 lg:grid-cols-2"><Card className={box}><h2 className={title}>Log a reading</h2>
+ {page===2&&<div className="grid gap-5 lg:grid-cols-2"><Card className={box}><h2 className={title}>Log a reading</h2>{metric<13&&<a className="underline text-indigo-700 font-bold" target="_blank" rel="noopener noreferrer" href={"/body-guide.html?app=bodmod&marker="+["ggt","ferritin","alt","ast","iron-saturation","ldl","total-cholesterol","fasting-glucose","hba1c","psa","creatinine","bilirubin","triglycerides"][metric]}>What does {metrics[metric][0]} mean? View body guide ↗</a>}
  <select aria-label="Marker" className={field} value={metric} onChange={e=>go(2,+e.target.value)}>{metrics.map(([n],i)=><option key={n} value={i}>{n}</option>)}</select>
  <form className="grid gap-4" key={metric} onSubmit={add}>
  <label>Date<input className={field} name="date" type="date" defaultValue={today()} max={today()} required/></label>
