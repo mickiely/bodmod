@@ -11,6 +11,9 @@ await fs.mkdir(path.join(output,'vendor'),{recursive:true});
 const modelViewerRoot=path.resolve(path.dirname(require.resolve('@google/model-viewer')),'..');
 await fs.copyFile(path.join(modelViewerRoot,'dist/model-viewer.min.js'),path.join(output,'vendor/model-viewer.min.js'));
 await fs.copyFile(path.join(modelViewerRoot,'LICENSE'),path.join(output,'vendor/model-viewer.LICENSE'));
+// QR code for desktop → phone AR handoff (MIT, header retained in file).
+const qrRoot=path.dirname(require.resolve('qrcode-generator/package.json'));
+await fs.copyFile(path.join(qrRoot,'qrcode.js'),path.join(output,'vendor/qrcode.js'));
 const threeRoot=path.resolve(path.dirname(require.resolve('three')),'..');
 await fs.copyFile(path.join(threeRoot,'LICENSE'),path.join(output,'vendor/three.LICENSE'));
 globalThis.FileReader=class {

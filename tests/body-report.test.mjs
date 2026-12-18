@@ -15,7 +15,7 @@ for(const search of ['?app=bodmod','?app=raymond&marker=creatinine']){
  const d={logs:[[0,'2026-12-01',90],[0,'2026-12-18',120],[10,'2026-12-18',75]],limits:[50,...Array(9).fill(null),100]};
  readings=validRecords(fromHealth(d));reportOrigin='Synthetic test';choose('ggt');
  assert.equal(nodes.reading.textContent,'120 U/L · 2026-12-18');assert.match(nodes.interpretation.textContent,/Above the supplied upper limit/);assert.equal(nodes.flags.children.length,1);
- assert.ok(!nodes.other.href.includes('120'));
+ assert.ok(!nodes.other.href.includes('120'));assert.ok(!arUrl().includes('120'));assert.ok(arUrl().startsWith('https://example.test/body-guide.html?app='));assert.ok(arUrl().endsWith('&marker=ggt&ar=1'));
  choose('creatinine');assert.match(nodes.interpretation.textContent,/does not establish a normal result/);
  choose('alt');assert.match(nodes.reading.textContent,/No ALT reading/);choose('ggt');
  assert.equal(makeCarePlan(false).schema,'bodmod.care-handoff.v1');assert.equal(makeCarePlan(false).connectionStatus,'unverified');assert.ok(makeCarePlan(false).items.every(i=>!('reading' in i)));assert.equal(makeCarePlan(true).items[0].reading.value,120);
