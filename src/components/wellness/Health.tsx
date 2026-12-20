@@ -5,7 +5,7 @@ import {useGame} from '../context/GameContext';
 import {Drinks} from './Drinks';
 import {dayOf} from './oiJournal.mjs';
 const metrics=[["GGT", "U/L"], ["Ferritin", "\u00b5g/L"], ["ALT", "U/L"], ["AST", "U/L"], ["Iron saturation", "%"], ["LDL", "mmol/L"], ["Total cholesterol", "mmol/L"], ["Fasting glucose", "mmol/L"], ["HbA1c", "%"], ["PSA", "\u00b5g/L"], ["Creatinine", "\u00b5mol/L"], ["Bilirubin", "\u00b5mol/L"], ["Triglycerides", "mmol/L"], ["Weight", "kg"], ["Waist", "cm"], ["Sleep", "hours"], ["Tension after work", "/ 10"]];
-const tasks=[[10,'Book a GP review if the results still need follow-up.'],[10,'Agree on a safe plan to stop drinking with your GP.'],[8,'Review ultrasound and repeat liver and iron tests. Ask about HFE testing and FibroScan.'],[6,'Review blood pressure, five-year heart risk and fasting glucose.'],[4,'Review ADHD medicine timing and after-work tension with your prescriber.']] as const;
+const tasks=[[10,'Book a GP review if any results need follow-up.'],[10,'Agree on a drinking goal that is safe for you with your GP.'],[8,'Ask your GP which tests to repeat, and when.'],[6,'Review blood pressure, heart risk and fasting glucose with your GP.'],[4,'Review any medicines and their timing with your prescriber.']] as const;
 type Log=[number,string,number];
 type HealthData={logs:Log[],done:number[],height?:number,summary?:number[],month?:string,limits?:(number|null)[]};
 const key='bodmod.health.v1';
